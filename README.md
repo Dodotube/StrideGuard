@@ -1,97 +1,105 @@
-# 🛡️ StrideGuard — Threat Modeling Platform (STRIDE)
+[readme_md_strideguard.md](https://github.com/user-attachments/files/36075406/readme_md_strideguard.md)
+# 🛡️ StrideGuard — Plataforma de Modelagem de Ameaças Arquiteturais (STRIDE)
 
-Plataforma web corporativa voltada à prática de **Security by Design** e **Shift-Left Security**, permitindo que arquitetos e desenvolvedores modelem sistemas, identifiquem ameaças automaticamente com base na metodologia **STRIDE**, avaliem riscos de forma quantitativa e gerenciem contramedidas técnicas com rastreabilidade completa.
-
-> **Projeto Final — Engenharia de Software / Desenvolvimento de Sistemas**  
-> **Instituição:** Centro Universitário de Brasília (UniCEUB)  
-> **Autor:** Paulo Israel de Aguiar  
-> **Repositório:** [github.com/Dodotube/StrideGuard](https://github.com/Dodotube/StrideGuard)
+Plataforma web corporativa desenvolvida em **C# / .NET** seguindo os princípios de **Clean Architecture** e **Security by Design** (*Shift-Left Security*), projetada para modelar componentes de software, deduzir automaticamente vetores de ataque pela metodologia **STRIDE**, recomendar playbooks técnicos (**OWASP ASVS / NIST**) e auditar o ciclo de vida das mitigações.
 
 ---
 
-## 🎯 Funcionalidades Principais
+## 🚀 Diferenciais e Funcionalidades Principais
 
-* **Autenticação & Controle de Acesso (JWT + BCrypt):** Registro e login de usuários com emissão de tokens JWT e isolamento total de portfólio por proprietário.
-* **Gestão de Projetos e Componentes Arquiteturais:** Cadastro de sistemas e mapeamento de ativos (*API REST, Banco de Dados, Autenticação/IdP, Frontend SPA, Mensageria/Fila*) classificados por **Fronteira de Confiança** (*Internet Pública, DMZ, Rede Interna*).
-* **Motor Automatizado STRIDE:** Análise inteligente da arquitetura cadastrada para identificação preliminar de vetores de ataque pertinentes a cada tipo de componente e zona de exposição.
-* **Radar das 6 Dimensões STRIDE & Semáforo GO/NO-GO:** Painel interativo com contagem e filtragem por categoria (*Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege*) e indicador executivo de liberação conforme riscos Altos/Críticos abertos.
-* **Mapa Visual de Fronteiras de Confiança (*Trust Boundaries*):** Visualização gráfica dos componentes distribuídos entre *Internet Pública*, *DMZ* e *Rede Interna*, sinalizando nós **Blindados** ou com ameaças pendentes.
-* **Ameaças Manuais com Prévia de Risco:** Registro customizado de ameaças com cálculo dinâmico em tempo real da matriz `Probabilidade × Impacto`.
-* **Gestão de Contramedidas & Trava de Validação:** Fluxo modal para vínculo de controles técnicos aprovados, impedindo o encerramento prematuro de ameaças sem mitigação comprovada.
-* **Relatório Executivo:** Modo de exportação/impressão formatado com métricas de cobertura e histórico de mitigações.
-* **Documentação Interativa (Swagger / OpenAPI 3.0):** Endpoints RESTful documentados e testáveis em `/swagger`.
+* **Autenticação e Isolamento por Proprietário:** Registro e login com hash criptográfico **BCrypt** e emissão de tokens **JWT Bearer** (HMAC-SHA256). Cada arquiteto visualiza e gerencia apenas os seus próprios projetos (**RN04**).
+* **Mapeamento de Ativos e Fronteiras de Confiança (*Trust Boundaries*):** Cadastro de componentes estruturais (`API REST`, `Banco de Dados`, `Provedor de Identidade / IdP`, `Frontend SPA`, `Fila de Mensageria`) classificados por zona de exposição (`Internet Pública`, `DMZ` ou `Rede Interna`).
+* **Motor STRIDE Automatizado:** Dedução automática de ameaças nas 6 dimensões (**S**poofing, **T**ampering, **R**epudiation, **I**nformation Disclosure, **D**enial of Service, **E**levation of Privilege) a partir da topologia cadastrada (**RN01**, **RN05**).
+* **Matriz Determinística de Risco (RN02):** Cálculo automático de severidade via $\text{Score} = \text{Probabilidade} \times \text{Impacto}$ ($1$ a $25$), classificando cada risco em **Baixo** ($1\text{–}6$), **Médio** ($7\text{–}14$), **Alto** ($15\text{–}19$) ou **Crítico** ($20\text{–}25$).
+* **🤖 Motor de Auto-Mitigação Guiada (Playbooks OWASP / NIST):** Leitura contextual de `Categoria STRIDE × Componente × Fronteira` para sugerir playbooks técnicos prontos (ex.: `OWASP-ASVS-V2.1`, `NIST-SC-8`, `OWASP-API4-2023`) com preenchimento em 1 clique, implementação sugerida e critério objetivo de vistoria.
+* **🔍 Ciclo de Vistoria em 3 Estágios & Cofre de Auditadas (RN03):**
+  1. **`🔴 Aberta`:** Ameaça pendente sem contramedida vinculada.
+  2. **`🟡 Sob Vistoria`:** Contramedida aplicada, exibindo o controle técnico e o critério de verificação em andamento.
+  3. **`🟢 Blindada & Auditada`:** Após validação (**RN03**), a ameaça sai da fila ativa, migra para o **Cofre de Mitigadas & Auditadas**, reduz o **Risco Inerente → Risco Residual** e atualiza a barra de blindagem e o semáforo executivo **GO / NO-GO**.
 
 ---
 
 ## 🏗️ Arquitetura e Stack Tecnológica
 
-O projeto foi estruturado seguindo os princípios de **Clean Architecture** e **Domain-Driven Design (DDD)**, garantindo desacoplamento entre regras de negócio, persistência e apresentação:
+A solução está organizada em **Clean Architecture** com inversão de dependência e baixo acoplamento:
 
 ```text
 StrideGuard/
 ├── src/
-│   ├── StrideGuard.Domain/          # Entidades, Enums STRIDE, Exceções e Invariantes de Negócio
-│   ├── StrideGuard.Application/     # DTOs, Interfaces de Repositório, AuthService e MotorGeradorStrideService
-│   ├── StrideGuard.Infrastructure/  # AppDbContext (EF Core), DbSeeder, Repositórios e Segurança (JWT/BCrypt)
-│   ├── StrideGuard.API/             # Controllers REST, Middleware GlobalExceptionHandler, Swagger e Frontend (wwwroot)
-│   └── StrideGuard.Tests/           # Testes Unitários automatizados com xUnit e Moq
+│   ├── StrideGuard.Domain/          # Entidades, Enums e Invariantes de Domínio (RN01–RN05)
+│   ├── StrideGuard.Application/     # Casos de Uso, DTOs e Motor de Playbooks OWASP/NIST
+│   ├── StrideGuard.Infrastructure/  # Entity Framework Core, AppDbContext, Repositories e DbSeeder
+│   ├── StrideGuard.API/             # Controllers REST, JWT, GlobalExceptionHandler, Swagger e Frontend SPA
+│   └── StrideGuard.Tests/           # Suíte de Testes Unitários Automatizados (xUnit + Moq)
 ├── Dockerfile
 ├── docker-compose.yml
-└── StrideGuard.slnx
+└── README.md
 ```
 
-* **Backend:** C# / ASP.NET Core Web API
-* **Persistência:** Entity Framework Core + SQL Server 2022
-* **Segurança:** Autenticação JWT Bearer + Hash de senhas com BCrypt
-* **Frontend:** HTML5, JavaScript (Fetch API) e Tailwind CSS (servido estaticamente em `wwwroot/index.html`)
+* **Backend:** C# / ASP.NET Core Web API (.NET)
+* **ORM & Banco de Dados:** Entity Framework Core + Microsoft SQL Server 2022
+* **Containerização:** Docker & Docker Compose
+* **Documentação de API:** OpenAPI 3.0 / Swagger UI (`/swagger`)
+* **Frontend:** HTML5, Tailwind CSS e JavaScript Vanilla integrado à API (`wwwroot/`)
 * **Qualidade & Testes:** xUnit + Moq
-* **Infraestrutura:** Docker & Docker Compose
 
 ---
 
 ## 📏 Regras de Negócio Implementadas
 
-| Código | Regra de Negócio | Comportamento no Sistema |
+| Regra | Nome | Descrição Operacional |
 | :--- | :--- | :--- |
-| **RN01** | **Taxonomia STRIDE Obrigatória** | Toda ameaça (automática ou manual) pertence estritamente a uma das 6 categorias válidas do modelo STRIDE. |
-| **RN02** | **Matriz Determinística de Risco** | O nível de criticidade é calculado automaticamente via `Score = Probabilidade × Impacto` (1–5): **Baixo** (1–6), **Médio** (7–14), **Alto** (15–19) e **Crítico** (20–25). |
-| **RN03** | **Trava de Mitigação Obrigatória** | O domínio bloqueia a alteração de status para **`Mitigada`** caso não exista ao menos uma contramedida vinculada e formalmente **aprovada**. |
-| **RN04** | **Isolamento de Propriedade** | Apenas o usuário criador do projeto pode visualizar, editar ou excluir sua arquitetura e ameaças. |
-| **RN05** | **Pré-condição de Análise** | O motor automatizado STRIDE exige ao menos um componente arquitetural cadastrado no projeto antes da execução. |
+| **RN01** | Taxonomia STRIDE | Toda ameaça deve pertencer a uma das 6 categorias STRIDE e estar vinculada a um componente existente. |
+| **RN02** | Matriz de Risco | Severidade calculada automaticamente por $\text{Probabilidade} \times \text{Impacto}$ ($1\text{–}25$). |
+| **RN03** | Trava de Encerramento | Uma ameaça só pode ser validada como **Mitigada** se possuir ao menos uma contramedida aprovada vinculada. |
+| **RN04** | Isolamento de Projeto | Somente o proprietário autenticado pode editar ou excluir seus projetos e ativos. |
+| **RN05** | Pré-condição de Análise | O motor STRIDE exige ao menos 1 componente cadastrado no projeto antes da execução. |
 
 ---
 
-## 🚀 Como Executar o Projeto
+## 🐳 Como Executar via Docker (Recomendado)
 
-### Opção 1: Via Docker Compose (Recomendado)
-Sobe automaticamente o container do **SQL Server 2022** e a aplicação **StrideGuard API + Frontend**:
-
-```bash
-docker-compose up -d --build
-```
-
-* **Interface Web:** `http://localhost:5000`
-* **Swagger UI (API):** `http://localhost:5000/swagger`
-
-### Opção 2: Execução Local via .NET CLI
-Certifique-se de ter uma instância do SQL Server configurada em `src/StrideGuard.API/appsettings.json` e execute:
-
-```bash
-dotnet restore
-dotnet run --project src/StrideGuard.API
-```
-
-### Credenciais Padrão (Seed Automático)
-Ao iniciar pela primeira vez, o `DbSeeder` cria automaticamente um usuário arquiteto e um projeto modelo (*API Gateway de Pagamentos PIX*):
-* **E-mail:** `arquiteto@strideguard.com`
-* **Senha:** `Stride@123`
+1. Certifique-se de que o **Docker Desktop** está em execução.
+2. Na pasta raiz do projeto (onde está localizado o `docker-compose.yml`), execute:
+   ```powershell
+   docker compose up -d --build
+   ```
+3. Acesse a aplicação no navegador:
+   * **Plataforma Web:** `http://localhost:5000`
+   * **Documentação Swagger:** `http://localhost:5000/swagger`
+4. Utilize as credenciais padrão criadas automaticamente pelo `DbSeeder`:
+   * **E-mail:** `arquiteto@strideguard.com`
+   * **Senha:** `Stride@123`
 
 ---
 
-## 🧪 Testes Automatizados
+## 🧪 Como Executar os Testes Automatizados
 
-Para executar a suíte de testes unitários que valida o motor STRIDE, o cálculo da matriz de risco (RN02) e as travas de domínio (RN03):
+Na pasta raiz da solução, execute a suíte de testes unitários (**xUnit**):
 
-```bash
-dotnet test
+```powershell
+dotnet test --logger "console;verbosity=normal"
 ```
+
+Os testes validam as invariantes de domínio (`RN01`–`RN03`), a dedução automática do motor STRIDE, o serviço de autenticação e o **Motor de Recomendação de Playbooks OWASP/NIST**.
+
+---
+
+## 🔌 Principais Endpoints da API REST
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/registrar` | Cadastro de novo arquiteto com senha protegida via BCrypt |
+| `POST` | `/api/auth/login` | Autenticação e emissão de token JWT Bearer |
+| `GET / POST` | `/api/projetos` | Listagem e criação de projetos de arquitetura |
+| `POST` | `/api/projetos/{id}/componentes` | Cadastro de componente e fronteira de confiança |
+| `POST` | `/api/projetos/{id}/analisar-stride` | Execução do motor automático STRIDE + Matriz RN02 |
+| `GET` | `/api/ameacas/recomendacoes` | Sugestão automática de playbooks OWASP ASVS / NIST por vetor |
+| `POST` | `/api/ameacas/{id}/mitigacoes` | Registro de contramedida técnica (coloca ameaça *Sob Vistoria*) |
+| `PUT` | `/api/ameacas/{id}` | Validação e encerramento como *Mitigada* (valida trava **RN03**) |
+
+---
+
+## 👤 Autor
+
+**Paulo Israel de Aguiar** — Engenharia de Software / Desenvolvimento de Sistemas (UniCEUB)
