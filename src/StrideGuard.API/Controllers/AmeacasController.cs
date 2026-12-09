@@ -61,5 +61,24 @@ public class AmeacasController(
 
         await ameacaRepo.RemoverAsync(ameaca);
         return NoContent();
+ 
+ 
     }
+    [HttpGet("recomendacoes")]
+[ProducesResponseType(typeof(IEnumerable<StrideGuard.Application.DTOs.RecomendacaoMitigacaoDto>), StatusCodes.Status200OK)]
+public IActionResult ObterRecomendacoes(
+    [FromQuery] string categoria,
+    [FromQuery] string? tipoComponente = "ApiRest",
+    [FromQuery] string? fronteira = "InternetPublica",
+    [FromQuery] int score = 15,
+    [FromServices] StrideGuard.Application.Services.RecomendadorMitigacaoService recomendador = null!)
+{
+    var sugestoes = recomendador.SugerirRecomendacoes(
+        categoria,
+        tipoComponente ?? "ApiRest",
+        fronteira ?? "InternetPublica",
+        score);
+
+    return Ok(sugestoes);
+}
 }
